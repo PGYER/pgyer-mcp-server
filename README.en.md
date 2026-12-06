@@ -103,8 +103,8 @@ tool_timeout_sec = 900
 
 | Tool | What it does | Read-only | Overwrites state |
 | --- | --- | --- | --- |
-| `upload_app` | Uploads an .apk/.ipa/.hap, waits until PGYER has processed it, and returns the download page, QR code and version. Takes the install type, install password, release notes, app description, install period, channel shortcut, overseas or mainland upload, and processing timeout. Sends upload and processing progress when the client gives a progressToken | No | No |
-| `get_upload_status` | Checks an upload by its buildKey (after `upload_app` reached its processing timeout), optionally waiting | Yes | No |
+| `upload_app` | Uploads an .apk/.ipa/.hap, waits until PGYER has processed it, and returns the install link of this build (asking the agent to send it to the user), the download page, QR code, version and install type. Takes the install type, install password, release notes, app description, install period, channel shortcut, overseas or mainland upload, and processing timeout. Sends upload and processing progress when the client gives a progressToken | No | No |
+| `get_upload_status` | Checks an upload by its buildKey (after `upload_app` reached its processing timeout) and returns its install link once ready, optionally waiting | Yes | No |
 | `list_apps` | Lists the account's apps and their latest versions, page by page | Yes | No |
 | `get_app` | Gets an app's details by appKey or shortcut (or a full download page URL), optionally for one historical build | Yes | No |
 | `list_versions` | Lists an app's versions by appKey or shortcut, page by page | Yes | No |
@@ -112,9 +112,11 @@ tool_timeout_sec = 900
 | `update_app_settings` | Changes the shortcut, install type and password, install period, download page language, version source, auto sync and copyright display. Other settings stay as they are; supports dryRun | No | Yes |
 
 - An upload sends only the settings you give; the app keeps its current values for the rest
+- The install link `https://www.pgyer.com/<buildKey>` always installs the build just uploaded; the download page shows the version the app is set to
 - There are no tools that delete apps or versions, and install passwords are never returned
 - If `www.pgyer.com` cannot be reached, the server falls back to `www.xcxwo.com` and `www.pgyerapp.com`
 - The API key is sent only in HTTPS request bodies, never in a URL
+- Requests end their User-Agent with `(agent: <MCP client name>)`, only so PGYER can count uploads started by agents; set `PGYER_NO_AGENT_TAG=1` to leave it out
 
 ## Upgrading from 1.x
 
