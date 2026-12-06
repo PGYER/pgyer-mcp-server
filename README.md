@@ -103,8 +103,8 @@ tool_timeout_sec = 900
 
 | 工具 | 作用 | 只读 | 覆盖已有状态 |
 | --- | --- | --- | --- |
-| `upload_app` | 上传 .apk/.ipa/.hap 并等待蒲公英处理完成，返回下载页地址、二维码、版本号等；支持安装方式、安装密码、更新说明、应用介绍、安装有效期、渠道短链接、海外/国内上传和处理超时；客户端提供 progressToken 时发送上传和处理进度 | 否 | 否 |
-| `get_upload_status` | 按 buildKey 查询上传的处理结果（`upload_app` 处理超时后使用），可设置等待时间 | 是 | 否 |
+| `upload_app` | 上传 .apk/.ipa/.hap 并等待蒲公英处理完成，返回这一版的安装链接（并提示 Agent 发给用户）、下载页地址、二维码、版本号、安装方式等；支持安装方式、安装密码、更新说明、应用介绍、安装有效期、渠道短链接、海外/国内上传和处理超时；客户端提供 progressToken 时发送上传和处理进度 | 否 | 否 |
+| `get_upload_status` | 按 buildKey 查询上传的处理结果（`upload_app` 处理超时后使用），完成后同样返回安装链接，可设置等待时间 | 是 | 否 |
 | `list_apps` | 分页列出账号下的应用及其最新版本 | 是 | 否 |
 | `get_app` | 按 appKey 或短链接（也可以是完整的下载页地址）查询应用详情，可指定历史版本 | 是 | 否 |
 | `list_versions` | 按 appKey 或短链接分页列出历史版本 | 是 | 否 |
@@ -112,9 +112,11 @@ tool_timeout_sec = 900
 | `update_app_settings` | 修改短链接、安装方式与密码、安装有效期、下载页语言、版本号来源、自动同步和版权显示；未指定的设置保持不变，支持 dryRun | 否 | 是 |
 
 - 上传只发送你指定的设置，未指定的设置保持应用当前的值
+- 安装链接 `https://www.pgyer.com/<buildKey>` 打开的始终是刚上传的那一版；下载页显示的是应用当前设置的版本
 - 不提供删除应用或版本的工具，也不会返回安装密码
 - 主域名 `www.pgyer.com` 无法访问时，自动改用 `www.xcxwo.com`、`www.pgyerapp.com`
 - API Key 只在 HTTPS 请求正文中发送，不会出现在 URL 里
+- 请求的 User-Agent 末尾带有 `(agent: <MCP 客户端名称>)`，只用于统计 Agent 发起的上传；设置环境变量 `PGYER_NO_AGENT_TAG=1` 可以关闭
 
 ## 从 1.x 升级
 
